@@ -4,6 +4,24 @@ An unofficial Windows desktop companion for one-shot retries after a Codex usage
 
 **Experimental.** The UI is in Simplified Chinese. The code depends on private desktop UI and storage formats. A real quota reset followed by a successful CLI continuation has not been verified end to end.
 
+## 中文简介
+
+Codex Quota Auto Resume 是一款非官方 Windows 桌面辅助工具，用于在 Codex 达到使用额度后尝试续跑一次。点击本地会话中的悬浮机器人可监视当前轮次；如果检测到受支持的额度限制，工具会显示倒计时，并请求 Codex CLI 继续该会话一次。它不会购买额度或修改额度限制。
+
+**实验性项目：** 界面为简体中文，代码依赖桌面应用的私有 UI 和存储格式。真实额度重置后通过 CLI 成功续跑的完整流程尚未得到端到端验证。安装和使用要求请参阅下方英文说明。
+
+## 한국어 소개
+
+Codex Quota Auto Resume는 Codex 사용 한도에 도달한 뒤 한 번 이어서 실행하도록 돕는 비공식 Windows 데스크톱 도구입니다. 로컬 대화의 떠 있는 로봇을 클릭하면 현재 턴을 감시합니다. 지원되는 한도 제한이 감지되면 카운트다운을 표시하고 Codex CLI에 해당 대화를 한 번 계속하도록 요청합니다. 크레딧을 구매하거나 사용 한도를 변경하지 않습니다.
+
+**실험적 프로젝트:** UI는 중국어 간체로 제공되며, 코드는 데스크톱 앱의 비공개 UI와 저장 형식에 의존합니다. 실제 한도 재설정 후 CLI로 성공적으로 이어 실행하는 전체 과정은 아직 엔드투엔드로 검증되지 않았습니다. 설치 및 사용 요구 사항은 아래 영어 설명을 참조하세요.
+
+## 日本語紹介
+
+Codex Quota Auto Resume は、Codex の使用上限に達した後に一度だけ続行を試みるための非公式 Windows デスクトップ補助ツールです。ローカルの会話で浮かんでいるロボットをクリックすると、現在のターンを監視します。対応する使用上限を検出するとカウントダウンを表示し、Codex CLI にその会話の続きを一度実行するよう依頼します。クレジットの購入や使用上限の変更は行いません。
+
+**実験的なプロジェクト:** UI は簡体字中国語で、コードはデスクトップアプリの非公開 UI と保存形式に依存しています。実際の上限リセット後に CLI で正常に続行する一連の流れは、まだエンドツーエンドで検証されていません。インストールと使用の要件は以下の英語の説明を参照してください。
+
 ## Requirements
 
 - A 64-bit Windows desktop with an interactive user session, Task Scheduler, Windows PowerShell 5.1 and its ScheduledTasks module.
