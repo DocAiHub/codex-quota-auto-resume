@@ -103,3 +103,9 @@ After inspecting the contents, remove only the private CodexQuotaAutoResume inst
 The source-only copy compiled on Windows with the .NET Framework compiler and Windows PowerShell 5.1. Twelve offline Python tests passed on Python 3.12 using synthetic events, a disposable SQLite database and mocked process creation. They cover cancellation, status queries, delayed one-shot dispatch, date handling, quota metadata fallback, missing reset times, normal completion, aborts, manual takeover, duplicate titles, changed directories, expiry, missing CLI and failed launches. The standalone Windows Forms smoke test passed for arm, cancel, countdown rendering and drag without toggling.
 
 The original local implementation was also exercised with desktop title detection and click-to-toggle. The generalized installer has not been run in install mode against a live account. A clean-machine installation, reboot, real quota recovery, simultaneous desktop and CLI access, and compatibility across app versions remain unverified.
+
+## License / 版权 / 라이선스 / ライセンス
+
+DocAiHub-owned material is for non-commercial use; copies and derivatives must retain the notice and credit DocAiHub. Commercial use requires prior written permission. See [LICENSE](LICENSE). Third-party components follow their own licenses.
+
+DocAiHub 拥有的部分限非商业用途；副本及衍生作品须保留声明并署名 DocAiHub。商用需事先取得书面许可。详见 [LICENSE](LICENSE)；第三方组件遵循其各自许可。
