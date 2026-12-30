@@ -1,0 +1,15 @@
+# Source-only distribution. Never stage generated configuration or session data.
+/*
+!/.gitignore
+!/README.md
+!/setup.ps1
+!/src/
+!/tests/
+/src/*
+!/src/Link.cs
+!/src/Tray.cs
+!/src/Orb.cs
+!/src/watch.py
+/tests/*
+!/tests/test_watch.py
+!/tests/OrbSmoke.cs
