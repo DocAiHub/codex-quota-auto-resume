@@ -60,23 +60,23 @@ class Tray:Form {
         }}catch{return false;}
     }
     static string Title(IntPtr h){
-        if(!Front(h))throw new Exception("请切换到 Codex 对话");
+        if(!Front(h))throw new Exception("Switch to a Codex chat.");
         var w=AutomationElement.FromHandle(h);
         var cond=new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Document);
         var doc=w.FindFirst(TreeScope.Descendants,cond);
-        if(doc==null || !Convert.ToString(doc.GetCurrentPropertyValue(ValuePattern.ValueProperty)).StartsWith("app://-/index.html")) throw new Exception("未找到本地对话窗口");
+        if(doc==null || !Convert.ToString(doc.GetCurrentPropertyValue(ValuePattern.ValueProperty)).StartsWith("app://-/index.html")) throw new Exception("No local chat found.");
         var title=doc.Current.Name;
         if(title=="ChatGPT"||title=="Codex"||String.IsNullOrWhiteSpace(title)){
             var bar=doc.FindFirst(TreeScope.Descendants,new AndCondition(
                 new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ToolBar),
                 new OrCondition(new PropertyCondition(AutomationElement.NameProperty,"聊天工具栏"),
                                 new PropertyCondition(AutomationElement.NameProperty,"Chat toolbar"))));
-            if(bar==null)throw new Exception("未开启操作 · 请先打开具体对话再试");
+            if(bar==null)throw new Exception("Open a chat first.");
             var btn=bar.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Button));
-            if(btn==null||btn.Current.IsOffscreen)throw new Exception("未识别当前对话，请稍后重试");
+            if(btn==null||btn.Current.IsOffscreen)throw new Exception("Chat not found. Try again.");
             title=btn.Current.Name;
         }
-        if(String.IsNullOrWhiteSpace(title)||GetForegroundWindow()!=h)throw new Exception("请在原对话中重试");
+        if(String.IsNullOrWhiteSpace(title)||GetForegroundWindow()!=h)throw new Exception("Try again in the original chat.");
         return title;
     }
     static string Run(string cmd,string title){
@@ -87,7 +87,7 @@ class Tray:Form {
             byte[] b=Encoding.UTF8.GetBytes(title);
             proc.StandardInput.BaseStream.Write(b,0,b.Length);proc.StandardInput.Close();
             string result=proc.StandardOutput.ReadToEnd().Trim();proc.WaitForExit();
-            return proc.ExitCode==0?result:"启动检查失败";
+            return proc.ExitCode==0?result:"Check failed.";
         }
     }
     NotifyIcon icon=new NotifyIcon();
@@ -98,12 +98,14 @@ class Tray:Form {
         if(String.IsNullOrEmpty(s))return;
         IntPtr front=GetForegroundWindow();
 
-        icon.Text="Codex 续跑 · "+s.Substring(0,Math.Min(s.Length,48));
-        if(!Front(front))icon.ShowBalloonTip(4500,"Codex 额度续跑",s,ToolTipIcon.Info);
+        string message=UiText.Notification(s);
+        const string prefix="Codex: ";
+        icon.Text=prefix+message.Substring(0,Math.Min(message.Length,63-prefix.Length));
+        if(!Front(front))icon.ShowBalloonTip(4500,"Codex Auto Resume",message,ToolTipIcon.Info);
         try{File.AppendAllText(Path.Combine(root,"events.log"),DateTime.Now.ToString("s")+" "+s+Environment.NewLine);}catch{}
     }
     async void Request(string cmd){
-        if(busy){if(cmd!="check")Note("正在检查，请稍后再按");return;}
+        if(busy){if(cmd!="check")Note("Checking. Try again shortly.");return;}
         busy=true;
         orb.working=true;
         IntPtr h=GetForegroundWindow();
@@ -111,7 +113,7 @@ class Tray:Form {
             var result=await Task.Run(delegate{
                 var title=cmd=="toggle"||cmd=="inspect"?Title(h):"";
                 lock(gate){
-                    if(cmd=="toggle"&&(h!=GetForegroundWindow()||title!=Title(h)))throw new Exception("对话已切换，请重新点击");
+                    if(cmd=="toggle"&&(h!=GetForegroundWindow()||title!=Title(h)))throw new Exception("Chat changed. Click again.");
                     return new[]{Run(cmd,title),Run("panel",title),title};
                 }
             });
@@ -136,11 +138,11 @@ class Tray:Form {
             }
         };
         var menu=new ContextMenuStrip();
-        menu.Items.Add("查看等待数量",null,delegate{Request("status");});
-        menu.Items.Add("取消全部等待",null,delegate{Request("clear");});
-        menu.Items.Add("打开记录目录",null,delegate{Process.Start("explorer.exe",root);});
-        menu.Items.Add("找回悬浮球",null,delegate{var a=Screen.PrimaryScreen.WorkingArea;orb.Location=new Point(a.Right-350,a.Top+a.Height/2);orb.Show();});
-        icon.Icon=SystemIcons.Information;icon.Text="Codex 额度续跑 · F8 开关";icon.ContextMenuStrip=menu;icon.Visible=true;
+        menu.Items.Add("Show pending count",null,delegate{Request("status");});
+        menu.Items.Add("Cancel all pending retries",null,delegate{Request("clear");});
+        menu.Items.Add("Open log folder",null,delegate{Process.Start("explorer.exe",root);});
+        menu.Items.Add("Show orb",null,delegate{var a=Screen.PrimaryScreen.WorkingArea;orb.Location=new Point(a.Right-350,a.Top+a.Height/2);orb.Show();});
+        icon.Icon=SystemIcons.Information;icon.Text="Codex Auto Resume · F8 to toggle";icon.ContextMenuStrip=menu;icon.Visible=true;
         icon.DoubleClick+=delegate{Request("status");};
         IntPtr hwnd=Handle;
         timer.Interval=300;
@@ -164,7 +166,7 @@ class Tray:Form {
             if(!front&&query){UnregisterHotKey(hwnd,9);query=false;}
             if(front&&!registered){
                 registered=RegisterHotKey(hwnd,8,0x4000,0x77);
-                if(!registered&&!warn){Note("F8 已被其他程序占用");warn=true;}
+                if(!registered&&!warn){Note("F8 is in use by another app.");warn=true;}
             }else if(!front&&registered){UnregisterHotKey(hwnd,8);registered=false;}
             if(!busy&&now>=next){
                 next=now.AddSeconds(6);
